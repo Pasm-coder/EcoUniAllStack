@@ -1,0 +1,48 @@
+
+# Maven
+target/
+*.class
+*.log
+
+# macOS
+.DS_Store
+__MACOSX/
+
+# IDE
+.idea/
+.vscode/
+.settings/
+.project
+.classpath
+*.iml
+
+# Security and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.jks
+*.p12
+application-local.properties
+application-secret.properties
+
+# Backups
+respaldo*/
+backup*/
+*.bak
+*.backup
+
+# Development scripts
+generar_*.py
+actualizar_backend.py
+revision_*.txt
+
+# Database - temporarily excluded
+database/
+*.sql
+*.sql.gz
+
+# Postman - pending security review
+postman/
+
