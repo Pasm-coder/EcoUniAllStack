@@ -1,0 +1,412 @@
+<section class="user-management">
+
+  <div class="page-heading">
+
+    <div>
+      <h1>Gestión de usuarios</h1>
+
+      <p>
+        Administra las cuentas registradas en EcoUni.
+      </p>
+    </div>
+
+    <button
+      class="secondary-button"
+      [disabled]="loading || processing"
+      (click)="loadUsers()">
+
+      ↻ Actualizar
+
+    </button>
+
+  </div>
+
+  <div class="summary-grid">
+
+    <article class="summary-card">
+      <span>Total de usuarios consultados</span>
+      <h2>{{ users.length }}</h2>
+    </article>
+
+    <article class="summary-card">
+      <span>Ciudadanos</span>
+      <h2>{{ citizenCount }}</h2>
+    </article>
+
+    <article class="summary-card">
+      <span>Empresas recicladoras</span>
+      <h2>{{ companyCount }}</h2>
+    </article>
+
+    <article class="summary-card">
+      <span>Administradores</span>
+      <h2>{{ adminCount }}</h2>
+    </article>
+
+    <article class="summary-card">
+      <span>Cuentas activas</span>
+      <h2>{{ activeCount }}</h2>
+    </article>
+
+  </div>
+
+  @if (successMessage) {
+
+    <div class="success-message" role="status">
+      {{ successMessage }}
+    </div>
+
+  }
+
+  @if (errorMessage) {
+
+    <div class="error-message" role="alert">
+      {{ errorMessage }}
+    </div>
+
+  }
+
+  @if (selectedUser; as user) {
+
+    <section class="detail-card">
+
+      <div class="detail-heading">
+
+        <h2>Información del usuario</h2>
+
+        <button
+          class="secondary-button"
+          (click)="closeDetails()">
+
+          Cerrar
+
+        </button>
+
+      </div>
+
+      <div class="detail-grid">
+
+        <div>
+          <span>Nombre completo</span>
+          <p>{{ user.firstName }} {{ user.lastName }}</p>
+        </div>
+
+        <div>
+          <span>Correo electrónico</span>
+          <p>{{ user.email }}</p>
+        </div>
+
+        <div>
+          <span>Teléfono</span>
+          <p>{{ user.phone || 'No registrado' }}</p>
+        </div>
+
+        <div>
+          <span>Dirección</span>
+          <p>{{ user.address || 'No registrada' }}</p>
+        </div>
+
+        <div>
+          <span>Tipo de cuenta</span>
+          <p>{{ getRoleLabel(user.role) }}</p>
+        </div>
+
+        <div>
+          <span>Estado</span>
+          <p>{{ user.active ? 'Activo' : 'Inactivo' }}</p>
+        </div>
+
+        <div>
+          <span>Fecha de registro</span>
+          <p>{{ user.createdAt | date:'dd/MM/yyyy' }}</p>
+        </div>
+
+      </div>
+
+    </section>
+
+  }
+
+  @if (editingUser) {
+
+    <section class="form-card">
+
+      <h2>Editar usuario</h2>
+
+      <form
+        [formGroup]="userForm"
+        (ngSubmit)="saveUser()">
+
+        <div class="form-grid">
+
+          <div class="form-group">
+
+            <label for="first-name">Nombre</label>
+
+            <input
+              id="first-name"
+              type="text"
+              formControlName="firstName">
+
+          </div>
+
+          <div class="form-group">
+
+            <label for="last-name">Apellido</label>
+
+            <input
+              id="last-name"
+              type="text"
+              formControlName="lastName">
+
+          </div>
+
+          <div class="form-group">
+
+            <label for="phone">Teléfono</label>
+
+            <input
+              id="phone"
+              type="tel"
+              formControlName="phone">
+
+          </div>
+
+          <div class="form-group">
+
+            <label for="address">Dirección</label>
+
+            <input
+              id="address"
+              type="text"
+              formControlName="address">
+
+          </div>
+
+        </div>
+
+        @if (userForm.invalid && userForm.touched) {
+
+          <p class="validation-error">
+            El nombre y el apellido son obligatorios.
+          </p>
+
+        }
+
+        <div class="form-actions">
+
+          <button
+            type="button"
+            class="secondary-button"
+            [disabled]="processing"
+            (click)="closeEditForm()">
+
+            Cancelar
+
+          </button>
+
+          <button
+            type="submit"
+            class="primary-button"
+            [disabled]="processing">
+
+            {{ processing
+              ? 'Guardando...'
+              : 'Guardar cambios' }}
+
+          </button>
+
+        </div>
+
+      </form>
+
+    </section>
+
+  }
+
+  <div class="filter-bar">
+
+    <input
+      type="search"
+      [(ngModel)]="searchTerm"
+      aria-label="Buscar usuario"
+      placeholder="Buscar por nombre o correo...">
+
+    <select
+      [(ngModel)]="selectedRole"
+      aria-label="Filtrar por rol">
+
+      <option value="ALL">Todos los roles</option>
+      <option value="USER">Ciudadanos</option>
+      <option value="COMPANY">Empresas</option>
+      <option value="ADMIN">Administradores</option>
+
+    </select>
+
+    <select
+      [(ngModel)]="selectedStatus"
+      aria-label="Filtrar por estado">
+
+      <option value="ALL">Todos los estados</option>
+      <option value="ACTIVE">Activos</option>
+      <option value="INACTIVE">Inactivos</option>
+
+    </select>
+
+  </div>
+
+  @if (loading) {
+
+    <div class="empty-state">
+      Cargando usuarios...
+    </div>
+
+  } @else {
+
+    <div class="table-container">
+
+      <table>
+
+        <thead>
+          <tr>
+            <th>Usuario</th>
+            <th>Correo electrónico</th>
+            <th>Rol</th>
+            <th>Estado</th>
+            <th>Registro</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+
+        <tbody>
+
+          @for (user of filteredUsers; track user.id) {
+
+            <tr>
+
+              <td>
+
+                <div class="user-info">
+
+                  <div class="avatar">
+
+                    {{ user.firstName.charAt(0) }}
+                    {{ user.lastName.charAt(0) }}
+
+                  </div>
+
+                  <div>
+
+                    <strong>
+                      {{ user.firstName }} {{ user.lastName }}
+                    </strong>
+
+                    @if (user.id === currentUserId) {
+                      <small>Tu cuenta</small>
+                    }
+
+                  </div>
+
+                </div>
+
+              </td>
+
+              <td>{{ user.email }}</td>
+
+              <td>
+
+                <span
+                  class="role-badge"
+                  [class.admin]="user.role === 'ADMIN'"
+                  [class.company]="user.role === 'COMPANY'">
+
+                  {{ getRoleLabel(user.role) }}
+
+                </span>
+
+              </td>
+
+              <td>
+
+                <span
+                  class="status-badge"
+                  [class.inactive]="!user.active">
+
+                  {{ user.active ? 'Activo' : 'Inactivo' }}
+
+                </span>
+
+              </td>
+
+              <td>
+                {{ user.createdAt | date:'dd/MM/yyyy' }}
+              </td>
+
+              <td>
+
+                <div class="table-actions">
+
+                  <button
+                    class="view-button"
+                    [disabled]="processing"
+                    (click)="viewUser(user)">
+
+                    Ver
+
+                  </button>
+
+                  @if (user.active) {
+
+                    <button
+                      class="edit-button"
+                      [disabled]="processing"
+                      (click)="openEditForm(user)">
+
+                      Editar
+
+                    </button>
+
+                  }
+
+                  @if (
+                    user.active &&
+                    user.role !== 'ADMIN' &&
+                    user.id !== currentUserId
+                  ) {
+
+                    <button
+                      class="delete-button"
+                      [disabled]="processing"
+                      (click)="deactivateUser(user)">
+
+                      Desactivar
+
+                    </button>
+
+                  }
+
+                </div>
+
+              </td>
+
+            </tr>
+
+          } @empty {
+
+            <tr>
+              <td colspan="6" class="empty-state">
+                No se encontraron usuarios.
+              </td>
+            </tr>
+
+          }
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+  }
+
+</section>

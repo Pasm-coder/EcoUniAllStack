@@ -1,0 +1,163 @@
+
+<div class="dashboard-layout">
+
+  <app-sidebar></app-sidebar>
+
+  <main class="dashboard-content">
+
+    <!-- Dashboard Header -->
+
+    <header class="dashboard-header">
+
+      <div>
+        <span class="section-label">
+          PANEL PRINCIPAL
+        </span>
+
+        <h1>
+          ¡Bienvenido{{ userName ? ', ' + userName : ' a EcoUni' }}!
+        </h1>
+
+        <p>
+          Cada acción cuenta para un futuro sostenible.
+        </p>
+      </div>
+
+      <a routerLink="/profile" class="profile-button">
+        👤 Mi perfil
+      </a>
+
+    </header>
+
+    <!-- Statistics -->
+
+    <section class="statistics-grid">
+
+      @for (statistic of statistics; track statistic.title) {
+
+        <article class="statistic-card">
+
+          <div class="statistic-icon">
+            {{ statistic.icon }}
+          </div>
+
+          <span class="statistic-title">
+            {{ statistic.title }}
+          </span>
+
+          <h2>{{ statistic.value }}</h2>
+
+          <p>{{ statistic.description }}</p>
+
+        </article>
+
+      }
+
+    </section>
+
+    <!-- Quick Actions -->
+
+    <section class="quick-actions">
+
+      <div class="section-heading">
+
+        <h2>Accesos rápidos</h2>
+
+        <p>
+          Encuentra todo lo que necesitas para reciclar.
+        </p>
+
+      </div>
+
+      <div class="actions-grid">
+
+        @for (action of quickActions; track action.route) {
+
+          <a
+            [routerLink]="action.route"
+            class="action-card">
+
+            <div class="action-icon">
+              {{ action.icon }}
+            </div>
+
+            <div class="action-information">
+
+              <h3>{{ action.title }}</h3>
+
+              <p>{{ action.description }}</p>
+
+            </div>
+
+            <span class="action-arrow">→</span>
+
+          </a>
+
+        }
+
+      </div>
+
+    </section>
+
+    <!-- Recent Requests -->
+
+    <section class="recent-requests">
+
+      <div class="section-heading requests-header">
+
+        <div>
+          <h2>Solicitudes recientes</h2>
+          <p>Consulta el estado de tus recolecciones.</p>
+        </div>
+
+        <a routerLink="/collection-requests"
+           class="text-link">
+          Ver todas →
+        </a>
+
+      </div>
+
+      <div class="empty-state">
+
+        <div class="empty-icon">📋</div>
+
+        <h3>Sin solicitudes registradas</h3>
+
+        <p>
+          Realiza tu primera solicitud de recolección
+          y comienza a generar un impacto positivo.
+        </p>
+
+        <a routerLink="/collection-requests"
+           class="primary-button">
+
+          Crear solicitud
+
+        </a>
+
+      </div>
+
+    </section>
+
+    <!-- Environmental Tip -->
+
+    <section class="environmental-tip">
+
+      <div class="tip-icon">🌎</div>
+
+      <div>
+        <span>CONSEJO AMBIENTAL</span>
+
+        <h3>Separa tus residuos desde casa.</h3>
+
+        <p>
+          Mantén los materiales reciclables limpios
+          y secos para facilitar su aprovechamiento.
+        </p>
+      </div>
+
+    </section>
+
+  </main>
+
+</div>

@@ -1,0 +1,43 @@
+
+<aside class="sidebar">
+
+  <a routerLink="/dashboard" class="sidebar-logo">
+    ♻ Eco<span>Uni</span>
+  </a>
+
+  <div class="menu-title">
+    MENÚ PRINCIPAL
+  </div>
+
+  <nav class="sidebar-menu">
+
+    @for (item of menuItems; track item.route) {
+
+      <a
+        [routerLink]="item.route"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }"
+        class="menu-item">
+
+        <span class="menu-icon">
+          {{ item.icon }}
+        </span>
+
+        <span>{{ item.label }}</span>
+
+      </a>
+
+    }
+
+  </nav>
+
+  <div class="sidebar-bottom">
+
+    <a routerLink="/" class="menu-item">
+      <span class="menu-icon">↩</span>
+      Volver al inicio
+    </a>
+
+  </div>
+
+</aside>

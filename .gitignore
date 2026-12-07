@@ -1,4 +1,3 @@
-
 # macOS
 .DS_Store
 __MACOSX/
@@ -9,19 +8,37 @@ __MACOSX/
 *.backup
 *.log
 
-# Build
+# Java and Spring Boot
 target/
 *.class
+
+# Angular
+node_modules/
+dist/
+.angular/
+coverage/
+
+# Capacitor and Android
+.gradle/
+.idea/
+**/android/**/build/
+local.properties
+*.apk
+*.aab
+*.jks
+*.keystore
 
 # Credentials
 .env
 .env.*
 !.env.example
+*.pem
+*.key
 
 # Database
-database/
 *.sql
 *.sql.gz
+!/database/schema.sql
 
 # Postman
 postman/
@@ -29,4 +46,3 @@ postman/
 # Backups
 respaldo*/
 backup*/
-

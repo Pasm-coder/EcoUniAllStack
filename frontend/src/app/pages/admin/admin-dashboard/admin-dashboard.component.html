@@ -1,0 +1,276 @@
+<section class="admin-dashboard">
+
+  <div class="page-heading">
+
+    <div>
+
+      <h1>Panel administrativo</h1>
+
+      <p>
+        Consulta el estado general de la plataforma EcoUni.
+      </p>
+
+    </div>
+
+    <button
+      class="refresh-button"
+      [disabled]="loading"
+      (click)="loadStatistics()">
+
+      {{ loading ? 'Actualizando...' : '↻ Actualizar' }}
+
+    </button>
+
+  </div>
+
+  @if (errorMessage) {
+
+    <div class="error-message" role="alert">
+
+      {{ errorMessage }}
+
+      @if (statistics) {
+        Se muestran los últimos datos consultados.
+      }
+
+    </div>
+
+  }
+
+  @if (loading) {
+
+    <div class="loading-message" role="status">
+      Cargando indicadores de EcoUni...
+    </div>
+
+  }
+
+  <div class="statistics-grid">
+
+    @for (card of cards; track card.title) {
+
+      <button
+        class="statistic-card"
+        (click)="navigateTo(card.section)">
+
+        <div class="statistic-icon">
+
+          {{ card.icon }}
+
+        </div>
+
+        <div class="statistic-information">
+
+          <span>{{ card.title }}</span>
+
+          <h2>{{ card.value }}</h2>
+
+        </div>
+
+        <span class="card-link">
+          Ver módulo →
+        </span>
+
+      </button>
+
+    }
+
+  </div>
+
+  @if (statistics; as data) {
+
+    <div class="dashboard-grid">
+
+      <article class="dashboard-card">
+
+        <h2>Distribución de usuarios</h2>
+
+        <p class="card-description">
+
+          Clasificación de las cuentas según su rol.
+
+        </p>
+
+        <div class="distribution-list">
+
+          @for (
+            item of userDistribution;
+            track item.label
+          ) {
+
+            <div class="distribution-item">
+
+              <div class="distribution-heading">
+
+                <span>{{ item.label }}</span>
+
+                <strong>
+
+                  {{ item.value }}
+
+                  ({{ getPercentage(item.value) }}%)
+
+                </strong>
+
+              </div>
+
+              <div class="progress-track">
+
+                <div
+                  class="progress-fill"
+                  [style.width.%]="getPercentage(item.value)"
+                  [style.background]="item.color">
+                </div>
+
+              </div>
+
+            </div>
+
+          }
+
+        </div>
+
+        <div class="active-users">
+
+          <span>Cuentas activas</span>
+
+          <strong>
+
+            {{ data.activeUsers }} de {{ data.totalUsers }}
+
+          </strong>
+
+        </div>
+
+      </article>
+
+      <article class="dashboard-card">
+
+        <h2>Empresas pendientes de aprobación</h2>
+
+        <p class="card-description">
+
+          Solicitudes que requieren revisión administrativa.
+
+        </p>
+
+        @if (data.pendingCompanyList.length === 0) {
+
+          <div class="empty-state">
+
+            <span class="empty-icon">✓</span>
+
+            <h3>No hay solicitudes pendientes</h3>
+
+            <p>
+
+              Todas las solicitudes pendientes han sido
+              atendidas o no existen nuevas solicitudes.
+
+            </p>
+
+          </div>
+
+        } @else {
+
+          <div class="company-list">
+
+            @for (
+              company of data.pendingCompanyList;
+              track company.id
+            ) {
+
+              <div class="company-item">
+
+                <div class="company-icon">🏢</div>
+
+                <div class="company-information">
+
+                  <strong>
+                    {{ company.businessName }}
+                  </strong>
+
+                  <span>NIT: {{ company.nit }}</span>
+
+                  <span>{{ company.contactEmail }}</span>
+
+                </div>
+
+                <span class="pending-status">
+                  Pendiente
+                </span>
+
+              </div>
+
+            }
+
+          </div>
+
+        }
+
+        <button
+          class="primary-button"
+          (click)="navigateTo('companies')">
+
+          Gestionar empresas
+
+        </button>
+
+      </article>
+
+    </div>
+
+  }
+
+  <article class="dashboard-card quick-access">
+
+    <h2>Accesos rápidos</h2>
+
+    <p class="card-description">
+
+      Accede directamente a los módulos de administración.
+
+    </p>
+
+    <div class="quick-access-grid">
+
+      <button (click)="navigateTo('users')">
+
+        <span>👥</span>
+        Gestionar usuarios
+
+      </button>
+
+      <button (click)="navigateTo('companies')">
+
+        <span>🏢</span>
+        Gestionar empresas
+
+      </button>
+
+      <button (click)="navigateTo('materials')">
+
+        <span>♻️</span>
+        Gestionar materiales
+
+      </button>
+
+      <button (click)="navigateTo('rewards')">
+
+        <span>🎁</span>
+        Gestionar recompensas
+
+      </button>
+
+      <button (click)="navigateTo('education')">
+
+        <span>📚</span>
+        Gestionar contenido educativo
+
+      </button>
+
+    </div>
+
+  </article>
+
+</section>

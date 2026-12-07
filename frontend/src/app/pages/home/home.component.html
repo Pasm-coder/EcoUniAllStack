@@ -1,0 +1,196 @@
+
+<!-- Hero Section -->
+
+<section class="hero">
+
+  <div class="hero-content">
+
+    <span class="eyebrow">
+      RECICLA HOY. PROTEGE EL MAÑANA.
+    </span>
+
+    <h1>
+      Pequeñas acciones.
+      <span>Un futuro más verde.</span>
+    </h1>
+
+    <p>
+      Conéctate con empresas recicladoras, descubre
+      puntos de recolección y obtén recompensas
+      mientras contribuyes al cuidado del planeta.
+    </p>
+
+    <div class="hero-buttons">
+
+      <a routerLink="/register" class="btn-primary">
+        Comenzar →
+      </a>
+
+      <a routerLink="/companies" class="btn-secondary">
+        Explorar empresas
+      </a>
+
+    </div>
+
+  </div>
+
+  <div class="hero-visual">
+
+    <div class="recycle-circle">
+      <span>♻</span>
+    </div>
+
+    <div class="floating-card card-one">
+      🌱 Futuro sostenible
+    </div>
+
+    <div class="floating-card card-two">
+      🌎 Protege el planeta
+    </div>
+
+    <div class="floating-card card-three">
+      🎁 Gana EcoPuntos
+    </div>
+
+  </div>
+
+</section>
+
+<!-- Recyclable Materials -->
+
+<section class="materials-section">
+
+  <div class="section-heading">
+
+    <span class="eyebrow">
+      RESIDUOS APROVECHABLES
+    </span>
+
+    <h2>¿Qué puedes reciclar?</h2>
+
+    <p>
+      Dale una segunda vida a los materiales
+      que utilizas diariamente.
+    </p>
+
+  </div>
+
+  <div class="materials-grid">
+
+    @for (material of materials; track material.name) {
+
+      <article class="material-card">
+
+        <div class="material-icon">
+          {{ material.icon }}
+        </div>
+
+        <h3>{{ material.name }}</h3>
+
+        <p>{{ material.description }}</p>
+
+      </article>
+
+    }
+
+  </div>
+
+  <a routerLink="/recycling-guide" class="text-link">
+    Explora nuestra guía de reciclaje →
+  </a>
+
+</section>
+
+<!-- How It Works -->
+
+<section class="how-it-works">
+
+  <div class="section-heading">
+
+    <span class="eyebrow">
+      SIMPLE Y SOSTENIBLE
+    </span>
+
+    <h2>¿Cómo funciona?</h2>
+
+    <p>
+      Comienza a generar un impacto positivo
+      en tres sencillos pasos.
+    </p>
+
+  </div>
+
+  <div class="steps-grid">
+
+    @for (step of steps; track step.number) {
+
+      <article class="step-card">
+
+        <span class="step-number">
+          {{ step.number }}
+        </span>
+
+        <div class="step-icon">
+          {{ step.icon }}
+        </div>
+
+        <h3>{{ step.title }}</h3>
+
+        <p>{{ step.description }}</p>
+
+      </article>
+
+    }
+
+  </div>
+
+</section>
+
+<!-- Rewards Section -->
+
+<section class="rewards-section">
+
+  <div class="rewards-content">
+
+    <span class="eyebrow">
+      GANA MIENTRAS RECICLAS
+    </span>
+
+    <h2>
+      Bueno para el planeta. Bueno para ti.
+    </h2>
+
+    <p>
+      Acumula EcoPuntos con tus actividades
+      de reciclaje y canjéalos por las
+      recompensas disponibles.
+    </p>
+
+    <a routerLink="/rewards" class="btn-primary">
+      Explorar recompensas →
+    </a>
+
+  </div>
+
+  <div class="rewards-visual">
+    🎁
+  </div>
+
+</section>
+
+<!-- Call To Action -->
+
+<section class="cta">
+
+  <h2>Haz que cada acción cuente.</h2>
+
+  <p>
+    Únete a la comunidad EcoUni y contribuye
+    a construir un futuro más sostenible.
+  </p>
+
+  <a routerLink="/register" class="btn-light">
+    Únete a EcoUni →
+  </a>
+
+</section>

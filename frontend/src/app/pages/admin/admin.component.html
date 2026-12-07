@@ -1,0 +1,115 @@
+<div class="admin-layout">
+
+  <aside class="admin-sidebar" [class.open]="sidebarOpen">
+
+    <div class="brand">
+      <span>🌱</span>
+      <h2>EcoUni</h2>
+    </div>
+
+    <p class="menu-title">ADMINISTRACIÓN</p>
+
+    <nav class="admin-menu">
+
+      @for (item of menuItems; track item.id) {
+
+        <button
+          [class.active]="activeSection === item.id"
+          (click)="selectSection(item.id)">
+
+          <span>{{ item.icon }}</span>
+          {{ item.label }}
+
+        </button>
+
+      }
+
+    </nav>
+
+    <div class="sidebar-bottom">
+
+      <button class="logout-button" (click)="logout()">
+        ↪ Cerrar sesión
+      </button>
+
+    </div>
+
+  </aside>
+
+  <main class="admin-main">
+
+    <header class="admin-header">
+
+      <button
+        class="menu-toggle"
+        (click)="toggleSidebar()"
+        aria-label="Abrir o cerrar menú">
+        ☰
+      </button>
+
+      <div>
+        <h3>Panel administrativo</h3>
+        <p>Gestión de la plataforma EcoUni</p>
+      </div>
+
+      <div class="admin-profile">
+        <div class="avatar">A</div>
+
+        <div>
+          <strong>Administrador</strong>
+          <small>{{ session?.email }}</small>
+        </div>
+      </div>
+
+    </header>
+
+    <div class="admin-content">
+
+      @switch (activeSection) {
+
+        @case ('dashboard') {
+
+        <app-admin-dashboard
+            (sectionChange)="selectSection($event)">
+        </app-admin-dashboard>
+
+        }
+
+        @case ('users') {
+
+        <app-user-management></app-user-management>
+
+        }
+
+        @case ('companies') {
+
+         <app-company-management></app-company-management>
+
+        }
+
+        @case ('materials') {
+
+         <app-material-management></app-material-management>
+
+        }
+
+        @case ('rewards') {
+
+          <app-reward-management></app-reward-management>
+
+        }
+
+        @case ('education') {
+
+        <app-educational-content-management>
+        </app-educational-content-management>
+
+        }
+
+      }
+
+    </div>
+
+  </main>
+
+</div>

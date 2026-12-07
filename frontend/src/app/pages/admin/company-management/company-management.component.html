@@ -1,0 +1,202 @@
+<section class="company-management">
+
+  <div class="page-heading">
+
+    <div>
+      <h1>Empresas recicladoras</h1>
+      <p>Consulta y administra las empresas de EcoUni.</p>
+    </div>
+
+    <button
+      class="refresh-button"
+      (click)="loadCompanies()"
+      [disabled]="loading || processing">
+      ↻ Actualizar
+    </button>
+
+  </div>
+
+  <div class="summary-grid">
+
+    <article class="summary-card">
+      <span>Empresas consultadas</span>
+      <h2>{{ companies.length }}</h2>
+    </article>
+
+    <article class="summary-card pending">
+      <span>Pendientes</span>
+      <h2>{{ pendingCount }}</h2>
+    </article>
+
+    <article class="summary-card approved">
+      <span>Aprobadas</span>
+      <h2>{{ approvedCount }}</h2>
+    </article>
+
+    <article class="summary-card rejected">
+      <span>Rechazadas visibles</span>
+      <h2>{{ rejectedCount }}</h2>
+    </article>
+
+  </div>
+
+  @if (successMessage) {
+    <div class="success-message" role="status">
+      {{ successMessage }}
+    </div>
+  }
+
+  @if (errorMessage) {
+    <div class="error-message" role="alert">
+      {{ errorMessage }}
+    </div>
+  }
+
+  <div class="filter-bar">
+
+    <input
+      type="search"
+      [(ngModel)]="searchTerm"
+      aria-label="Buscar empresa"
+      placeholder="Buscar por nombre o NIT...">
+
+    <select
+      [(ngModel)]="selectedStatus"
+      aria-label="Filtrar por estado">
+
+      <option value="ALL">Todos los estados</option>
+      <option value="PENDING">Pendientes</option>
+      <option value="APPROVED">Aprobadas</option>
+      <option value="REJECTED">Rechazadas</option>
+
+    </select>
+
+  </div>
+
+  @if (loading) {
+
+    <div class="empty-state">
+      Cargando empresas...
+    </div>
+
+  } @else if (!errorMessage || companies.length > 0) {
+
+    <div class="company-grid">
+
+      @for (company of filteredCompanies; track company.id) {
+
+        <article class="company-card">
+
+          <div class="company-header">
+
+            <div class="company-icon">🏢</div>
+
+            <div class="company-name">
+              <h3>{{ company.businessName }}</h3>
+              <small>NIT: {{ company.nit }}</small>
+            </div>
+
+            <span
+              class="status-badge"
+              [ngClass]="company.status.toLowerCase()">
+
+              {{ getStatusLabel(company.status) }}
+
+            </span>
+
+          </div>
+
+          <div class="company-details">
+
+            <p>
+              <strong>Dirección:</strong>
+              {{ company.address }}
+            </p>
+
+            <p>
+              <strong>Correo:</strong>
+              {{ company.contactEmail }}
+            </p>
+
+            <p>
+              <strong>Teléfono:</strong>
+              {{ company.phone }}
+            </p>
+
+            <p>
+              <strong>Estado:</strong>
+              {{ company.active ? 'Activa' : 'Inactiva' }}
+            </p>
+
+            @if (company.validatedAt) {
+              <p>
+                <strong>Fecha de validación:</strong>
+                {{ company.validatedAt | date:'dd/MM/yyyy' }}
+              </p>
+            }
+
+          </div>
+
+          <div class="company-actions">
+
+            @if (company.status === 'PENDING' && company.active) {
+
+              <button
+                class="approve-button"
+                [disabled]="processing"
+                (click)="validateCompany(company, 'APPROVED')">
+
+                ✓ Aprobar
+
+              </button>
+
+              <button
+                class="reject-button"
+                [disabled]="processing"
+                (click)="validateCompany(company, 'REJECTED')">
+
+                Rechazar
+
+              </button>
+
+            }
+
+            @if (company.active) {
+
+              <button
+                class="deactivate-button"
+                [disabled]="processing"
+                (click)="deactivateCompany(company)">
+
+                Desactivar
+
+              </button>
+
+            }
+
+          </div>
+
+        </article>
+
+      } @empty {
+
+        <div class="empty-state">
+
+          <span>📋</span>
+
+          <h3>No se encontraron empresas</h3>
+
+          <p>
+            No hay registros disponibles
+            para los filtros seleccionados.
+          </p>
+
+        </div>
+
+      }
+
+    </div>
+
+  }
+
+</section>

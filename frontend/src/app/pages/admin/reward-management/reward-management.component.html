@@ -1,0 +1,311 @@
+<section class="reward-management">
+
+  <div class="page-heading">
+
+    <div>
+      <h1>Gestión de recompensas</h1>
+
+      <p>
+        Administra los beneficios que los ciudadanos
+        pueden obtener con sus puntos.
+      </p>
+    </div>
+
+    <button
+      class="primary-button"
+      [disabled]="processing"
+      (click)="openCreateForm()">
+
+      + Nueva recompensa
+
+    </button>
+
+  </div>
+
+  <div class="summary-grid">
+
+    <article class="summary-card">
+      <span>Recompensas consultadas</span>
+      <h2>{{ rewards.length }}</h2>
+    </article>
+
+    <article class="summary-card">
+      <span>Recompensas activas</span>
+      <h2>{{ activeCount }}</h2>
+    </article>
+
+    <article class="summary-card">
+      <span>Unidades disponibles</span>
+      <h2>{{ totalStock }}</h2>
+    </article>
+
+    <article class="summary-card">
+      <span>Sin existencias</span>
+      <h2>{{ outOfStockCount }}</h2>
+    </article>
+
+  </div>
+
+  @if (successMessage) {
+
+    <div class="success-message" role="status">
+      {{ successMessage }}
+    </div>
+
+  }
+
+  @if (errorMessage) {
+
+    <div class="error-message" role="alert">
+      {{ errorMessage }}
+    </div>
+
+  }
+
+  @if (showForm) {
+
+    <section class="form-card">
+
+      <h2>
+        {{ editingId !== null
+          ? 'Editar recompensa'
+          : 'Nueva recompensa' }}
+      </h2>
+
+      <form
+        [formGroup]="rewardForm"
+        (ngSubmit)="saveReward()">
+
+        <div class="form-group">
+
+          <label for="reward-name">
+            Nombre de la recompensa
+          </label>
+
+          <input
+            id="reward-name"
+            type="text"
+            formControlName="name"
+            placeholder="Ejemplo: Bolsa reutilizable">
+
+        </div>
+
+        <div class="form-group">
+
+          <label for="reward-description">
+            Descripción
+          </label>
+
+          <textarea
+            id="reward-description"
+            formControlName="description"
+            rows="3"
+            placeholder="Describe la recompensa">
+          </textarea>
+
+        </div>
+
+        <div class="form-grid">
+
+          <div class="form-group">
+
+            <label for="reward-points">
+              Puntos necesarios
+            </label>
+
+            <input
+              id="reward-points"
+              type="number"
+              min="1"
+              step="1"
+              formControlName="pointsCost">
+
+          </div>
+
+          <div class="form-group">
+
+            <label for="reward-stock">
+              Cantidad disponible
+            </label>
+
+            <input
+              id="reward-stock"
+              type="number"
+              min="0"
+              step="1"
+              formControlName="stock">
+
+          </div>
+
+        </div>
+
+        @if (
+          rewardForm.invalid &&
+          rewardForm.touched
+        ) {
+
+          <p class="validation-error">
+            Completa correctamente todos los campos.
+          </p>
+
+        }
+
+        <div class="form-actions">
+
+          <button
+            type="button"
+            class="secondary-button"
+            [disabled]="processing"
+            (click)="closeForm()">
+
+            Cancelar
+
+          </button>
+
+          <button
+            type="submit"
+            class="primary-button"
+            [disabled]="processing">
+
+            {{ processing
+              ? 'Guardando...'
+              : 'Guardar recompensa' }}
+
+          </button>
+
+        </div>
+
+      </form>
+
+    </section>
+
+  }
+
+  <div class="filter-bar">
+
+    <input
+      type="search"
+      [(ngModel)]="searchTerm"
+      aria-label="Buscar recompensa"
+      placeholder="Buscar recompensa...">
+
+    <button
+      class="secondary-button"
+      [disabled]="loading || processing"
+      (click)="loadRewards()">
+
+      ↻ Actualizar
+
+    </button>
+
+  </div>
+
+  @if (loading) {
+
+    <div class="empty-state">
+      Cargando recompensas...
+    </div>
+
+  } @else {
+
+    <div class="reward-grid">
+
+      @for (
+        reward of filteredRewards;
+        track reward.id
+      ) {
+
+        <article class="reward-card">
+
+          <div class="reward-header">
+
+            <div class="reward-icon">
+              🎁
+            </div>
+
+            <span
+              class="status"
+              [class.inactive]="!reward.active">
+
+              {{ reward.active
+                ? 'Activa'
+                : 'Inactiva' }}
+
+            </span>
+
+          </div>
+
+          <h2>{{ reward.name }}</h2>
+
+          <p class="description">
+            {{ reward.description }}
+          </p>
+
+          <div class="reward-details">
+
+            <div>
+              <span>Puntos necesarios</span>
+              <strong>{{ reward.pointsCost }}</strong>
+            </div>
+
+            <div>
+              <span>Existencias</span>
+              <strong>{{ reward.stock }}</strong>
+            </div>
+
+          </div>
+
+          @if (reward.stock === 0) {
+
+            <div class="stock-warning">
+              Sin existencias disponibles
+            </div>
+
+          }
+
+          <p class="created-date">
+            Registrada:
+            {{ reward.createdAt | date:'dd/MM/yyyy' }}
+          </p>
+
+          <div class="card-actions">
+
+            <button
+              class="edit-button"
+              [disabled]="processing"
+              (click)="openEditForm(reward)">
+
+              Editar
+
+            </button>
+
+            @if (reward.active) {
+
+              <button
+                class="delete-button"
+                [disabled]="processing"
+                (click)="deactivateReward(reward)">
+
+                Desactivar
+
+              </button>
+
+            }
+
+          </div>
+
+        </article>
+
+      } @empty {
+
+        <div class="empty-state">
+          No hay recompensas disponibles.
+        </div>
+
+      }
+
+    </div>
+
+  }
+
+</section>

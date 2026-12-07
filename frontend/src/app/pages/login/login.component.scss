@@ -1,0 +1,30 @@
+@use '../../../styles/auth';
+
+.error-message {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #b91c1c;
+  padding: 12px;
+  border-radius: 8px;
+  margin-bottom: 16px;
+  font-size: 14px;
+}
+
+.password-toggle {
+  background: transparent;
+  border: none;
+  color: #438a5e;
+  cursor: pointer;
+  font-size: 13px;
+  padding: 8px 0;
+}
+
+.error {
+  color: #b91c1c;
+  font-size: 12px;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}

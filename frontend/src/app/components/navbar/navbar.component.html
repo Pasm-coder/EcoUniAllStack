@@ -1,0 +1,46 @@
+
+<header class="navbar">
+  <div class="nav-container">
+
+    <a routerLink="/" class="logo" (click)="closeMenu()">
+      ♻ Eco<span>Uni</span>
+    </a>
+
+    <button class="menu-toggle"
+            (click)="toggleMenu()"
+            [attr.aria-expanded]="menuOpen"
+            aria-label="Abrir o cerrar menú">
+      ☰
+    </button>
+
+    <nav [class.open]="menuOpen">
+
+      <a routerLink="/" routerLinkActive="active"
+         [routerLinkActiveOptions]="{ exact: true }"
+         (click)="closeMenu()">Inicio</a>
+
+      <a routerLink="/companies"
+         routerLinkActive="active"
+         (click)="closeMenu()">Empresas</a>
+
+      <a routerLink="/collection-points"
+         routerLinkActive="active"
+         (click)="closeMenu()">Puntos de reciclaje</a>
+
+      <a routerLink="/recycling-guide"
+         routerLinkActive="active"
+         (click)="closeMenu()">Guía de reciclaje</a>
+
+      <a routerLink="/rewards"
+         routerLinkActive="active"
+         (click)="closeMenu()">Recompensas</a>
+
+      <a routerLink="/login" class="login"
+         (click)="closeMenu()">Iniciar sesión</a>
+
+      <a routerLink="/register" class="register"
+         (click)="closeMenu()">Registrarse</a>
+
+    </nav>
+  </div>
+</header>

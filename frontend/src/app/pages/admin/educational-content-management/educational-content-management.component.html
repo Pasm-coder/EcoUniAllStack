@@ -1,0 +1,345 @@
+<section class="content-management">
+
+  <div class="page-heading">
+
+    <div>
+      <h1>Gestión de contenido educativo</h1>
+
+      <p>
+        Administra las guías y recomendaciones de reciclaje.
+      </p>
+    </div>
+
+    <button
+      class="primary-button"
+      [disabled]="processing"
+      (click)="openCreateForm()">
+
+      + Nueva publicación
+
+    </button>
+
+  </div>
+
+  <div class="summary-grid">
+
+    <article class="summary-card">
+      <span>Publicaciones consultadas</span>
+      <h2>{{ contents.length }}</h2>
+    </article>
+
+    <article class="summary-card">
+      <span>Publicaciones activas</span>
+      <h2>{{ activeCount }}</h2>
+    </article>
+
+    <article class="summary-card">
+      <span>Materiales con contenido</span>
+      <h2>{{ coveredMaterialsCount }}</h2>
+    </article>
+
+  </div>
+
+  @if (successMessage) {
+
+    <div class="success-message" role="status">
+      {{ successMessage }}
+    </div>
+
+  }
+
+  @if (errorMessage) {
+
+    <div class="error-message" role="alert">
+      {{ errorMessage }}
+    </div>
+
+  }
+
+  @if (showForm) {
+
+    <section class="form-card">
+
+      <h2>
+        {{ editingId !== null
+          ? 'Editar publicación'
+          : 'Nueva publicación' }}
+      </h2>
+
+      <form
+        [formGroup]="contentForm"
+        (ngSubmit)="saveContent()">
+
+        <div class="form-group">
+
+          <label for="content-material">
+            Material aprovechable
+          </label>
+
+          <select
+            id="content-material"
+            formControlName="materialId">
+
+            <option [ngValue]="0" disabled>
+              Selecciona un material
+            </option>
+
+            @for (material of materials; track material.id) {
+
+              <option [ngValue]="material.id">
+                {{ material.name }}
+              </option>
+
+            }
+
+          </select>
+
+        </div>
+
+        <div class="form-group">
+
+          <label for="content-title">
+            Título de la publicación
+          </label>
+
+          <input
+            id="content-title"
+            type="text"
+            formControlName="title"
+            placeholder="Ejemplo: Cómo reciclar papel">
+
+        </div>
+
+        <div class="form-group">
+
+          <label for="content-description">
+            Descripción
+          </label>
+
+          <textarea
+            id="content-description"
+            formControlName="description"
+            rows="3"
+            placeholder="Describe el contenido educativo">
+          </textarea>
+
+        </div>
+
+        <div class="form-group">
+
+          <label for="content-instructions">
+            Instrucciones de reciclaje
+          </label>
+
+          <textarea
+            id="content-instructions"
+            formControlName="instructions"
+            rows="5"
+            placeholder="Escribe las instrucciones de reciclaje">
+          </textarea>
+
+        </div>
+
+        <div class="form-group">
+
+          <label for="content-impact">
+            Impacto ambiental
+          </label>
+
+          <textarea
+            id="content-impact"
+            formControlName="environmentalImpact"
+            rows="4"
+            placeholder="Explica los beneficios ambientales">
+          </textarea>
+
+        </div>
+
+        @if (
+          contentForm.invalid &&
+          contentForm.touched
+        ) {
+
+          <p class="validation-error">
+            Completa correctamente todos los campos.
+          </p>
+
+        }
+
+        <div class="form-actions">
+
+          <button
+            type="button"
+            class="secondary-button"
+            [disabled]="processing"
+            (click)="closeForm()">
+
+            Cancelar
+
+          </button>
+
+          <button
+            type="submit"
+            class="primary-button"
+            [disabled]="processing">
+
+            {{ processing
+              ? 'Guardando...'
+              : 'Guardar publicación' }}
+
+          </button>
+
+        </div>
+
+      </form>
+
+    </section>
+
+  }
+
+  <div class="filter-bar">
+
+    <input
+      type="search"
+      [(ngModel)]="searchTerm"
+      aria-label="Buscar publicación"
+      placeholder="Buscar contenido...">
+
+    <select
+      [(ngModel)]="selectedMaterial"
+      aria-label="Filtrar por material">
+
+      <option [ngValue]="0">
+        Todos los materiales
+      </option>
+
+      @for (material of materials; track material.id) {
+
+        <option [ngValue]="material.id">
+          {{ material.name }}
+        </option>
+
+      }
+
+    </select>
+
+    <button
+      class="secondary-button"
+      [disabled]="loading || processing"
+      (click)="loadData()">
+
+      ↻ Actualizar
+
+    </button>
+
+  </div>
+
+  @if (loading) {
+
+    <div class="empty-state">
+      Cargando contenido educativo...
+    </div>
+
+  } @else {
+
+    <div class="content-grid">
+
+      @for (
+        content of filteredContents;
+        track content.id
+      ) {
+
+        <article class="content-card">
+
+          <div class="content-header">
+
+            <div class="content-icon">
+              ♻
+            </div>
+
+            <span
+              class="status"
+              [class.inactive]="!content.active">
+
+              {{ content.active
+                ? 'Activa'
+                : 'Inactiva' }}
+
+            </span>
+
+          </div>
+
+          <span class="material-tag">
+            {{ content.material.name }}
+          </span>
+
+          <h2>{{ content.title }}</h2>
+
+          <p class="description">
+            {{ content.description }}
+          </p>
+
+          <div class="information-section">
+
+            <h3>Instrucciones de reciclaje</h3>
+
+            <p>{{ content.instructions }}</p>
+
+          </div>
+
+          <div class="impact-section">
+
+            <h3>Impacto ambiental</h3>
+
+            <p>{{ content.environmentalImpact }}</p>
+
+          </div>
+
+          <p class="created-date">
+
+            Publicada:
+            {{ content.createdAt | date:'dd/MM/yyyy' }}
+
+          </p>
+
+          <div class="card-actions">
+
+            <button
+              class="edit-button"
+              [disabled]="processing"
+              (click)="openEditForm(content)">
+
+              Editar
+
+            </button>
+
+            @if (content.active) {
+
+              <button
+                class="delete-button"
+                [disabled]="processing"
+                (click)="deactivateContent(content)">
+
+                Desactivar
+
+              </button>
+
+            }
+
+          </div>
+
+        </article>
+
+      } @empty {
+
+        <div class="empty-state">
+          No hay publicaciones disponibles.
+        </div>
+
+      }
+
+    </div>
+
+  }
+
+</section>
