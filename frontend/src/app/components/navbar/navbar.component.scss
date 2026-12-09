@@ -56,7 +56,7 @@ nav a.active {
 
 .register:hover {
   background: var(--secondary);
-  color: white;
+  color: white !important;
 }
 
 .menu-toggle {

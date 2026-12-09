@@ -17,6 +17,12 @@
   cursor: pointer;
   font-size: 13px;
   padding: 8px 0;
+  position: absolute;
+  top: 50%;
+  right: 0.75rem;
+  transform: translateY(-50%); 
+  display: flex;
+  align-items: center;
 }
 
 .error {
@@ -27,4 +33,42 @@
 button:disabled {
   opacity: 0.6;
   cursor: not-allowed;
+}
+
+
+//Estilos del botón para mostrar/ocultar la contraseña
+.input-wrapper {
+  position: relative;         
+}
+
+.input-wrapper input {
+  width: 100%;
+  padding-right: 3rem;         
+  box-sizing: border-box;
+}
+
+.password-toggle:hover,
+.password-toggle:focus-visible {
+  color: #1b3a2a;
+}
+
+
+.btn-primary {
+  background: var(--primary);
+  color: white;
+  padding: 12px 22px;
+  border-radius: 8px;
+  border: none;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.btn-primary:hover {
+  background: var(--secondary);
+  color: white;
+  transition: 0.2s;
+}
+
+button{
+  margin: 0 auto;
 }
