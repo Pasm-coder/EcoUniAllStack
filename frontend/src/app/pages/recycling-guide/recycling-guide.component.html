@@ -1,1 +1,135 @@
-<p>recycling-guide works!</p>
+<section class="guide-page">
+
+  <header class="guide-header">
+    <span class="section-label">GUÍA DE RECICLAJE</span>
+    <h1>Aprende a reciclar bien</h1>
+    <p>
+      Descubre cómo preparar cada material y qué impacto
+      positivo tiene en el ambiente.
+    </p>
+  </header>
+
+  <div class="filter-bar">
+
+    <input
+      type="search"
+      [(ngModel)]="searchTerm"
+      aria-label="Buscar en la guía"
+      placeholder="Buscar en la guía...">
+
+  </div>
+
+  <div class="chips" role="group" aria-label="Filtrar por material">
+
+    <button
+      type="button"
+      class="chip"
+      [class.active]="selectedMaterial === 'ALL'"
+      (click)="selectMaterial('ALL')">
+      Todos
+    </button>
+
+    @for (material of materials; track material) {
+
+      <button
+        type="button"
+        class="chip"
+        [class.active]="selectedMaterial === material"
+        (click)="selectMaterial(material)">
+
+        {{ getIcon(material) }} {{ material }}
+
+      </button>
+
+    }
+
+  </div>
+
+  @if (errorMessage) {
+
+    <div class="error-message" role="alert">
+      {{ errorMessage }}
+      <button type="button" class="text-link" (click)="loadContents()">
+        Reintentar
+      </button>
+    </div>
+
+  }
+
+  @if (loading) {
+
+    <div class="empty-state">Cargando guía...</div>
+
+  } @else {
+
+    <div class="guide-grid">
+
+      @for (content of filteredContents; track content.id) {
+
+        <article
+          class="guide-card"
+          [class.expanded]="expandedId === content.id">
+
+          <button
+            type="button"
+            class="guide-card-header"
+            [attr.aria-expanded]="expandedId === content.id"
+            (click)="toggle(content.id)">
+
+            <div class="guide-icon">
+              {{ getIcon(content.material.name) }}
+            </div>
+
+            <div class="guide-title">
+              <span class="material-tag">{{ content.material.name }}</span>
+              <h2>{{ content.title }}</h2>
+              <p>{{ content.description }}</p>
+            </div>
+
+            <span class="guide-arrow">
+              {{ expandedId === content.id ? '−' : '+' }}
+            </span>
+
+          </button>
+
+          @if (expandedId === content.id) {
+
+            <div class="guide-body">
+
+              <div class="guide-block">
+                <h3>📝 Cómo reciclarlo</h3>
+                <p>{{ content.instructions }}</p>
+              </div>
+
+              <div class="guide-block impact">
+                <h3>🌎 Impacto ambiental</h3>
+                <p>{{ content.environmentalImpact }}</p>
+              </div>
+
+            </div>
+
+          }
+
+        </article>
+
+      } @empty {
+
+        <div class="empty-state">
+          No encontramos contenido con esos filtros.
+        </div>
+
+      }
+
+    </div>
+
+  }
+
+  <section class="guide-cta">
+    <h2>¿Ya separaste tus residuos?</h2>
+    <p>Encuentra el punto de recolección más cercano.</p>
+    <a routerLink="/collection-points" class="primary-button">
+      Ver puntos de reciclaje
+    </a>
+  </section>
+
+</section>

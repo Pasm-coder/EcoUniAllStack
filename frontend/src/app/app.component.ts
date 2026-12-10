@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { Router, RouterOutlet } from '@angular/router';
 import {
   NavbarComponent
@@ -20,23 +20,25 @@ import {
 })
 export class AppComponent {
 
-  title = 'EcoUni';
+  private readonly router = inject(Router);
 
-  private dashboardRoutes = [
+  /** Rutas que usan el layout con sidebar (sin navbar ni footer públicos). */
+  private readonly sidebarRoutes = [
     '/dashboard',
+    '/history',
+    '/profile',
+    '/collection-requests',
+    '/deliveries',
     '/admin'
   ];
 
-  constructor(private router: Router) {}
-
   get isDashboardRoute(): boolean {
 
-    const currentRoute = this.router.url.split('?')[0];
+    // Se quitan los query params y el fragmento: /history?x=1 → /history
+    const path = this.router.url.split(/[?#]/)[0];
 
-    return this.dashboardRoutes.some(
-      route =>
-        currentRoute === route ||
-        currentRoute.startsWith(route + '/')
+    return this.sidebarRoutes.some(route =>
+      path === route || path.startsWith(`${route}/`)
     );
   }
 }

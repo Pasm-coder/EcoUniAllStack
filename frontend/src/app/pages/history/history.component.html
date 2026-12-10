@@ -1,1 +1,155 @@
-<p>history works!</p>
+<div class="dashboard-layout">
+
+  <app-sidebar></app-sidebar>
+
+  <main class="dashboard-content">
+
+    <header class="dashboard-header">
+
+      <div>
+        <span class="section-label">MI ACTIVIDAD</span>
+        <h1>Historial</h1>
+        <p>Tus solicitudes, entregas y canjes en un solo lugar.</p>
+      </div>
+
+      <button
+        type="button"
+        class="profile-button"
+        [disabled]="loading"
+        (click)="loadHistory()">
+        ↻ Actualizar
+      </button>
+
+    </header>
+
+    @if (errorMessage) {
+
+      <div class="error-message" role="alert">
+        {{ errorMessage }}
+      </div>
+
+    }
+
+    @if (loading && !history) {
+
+      <div class="empty-state">Cargando historial...</div>
+
+    } @else if (history) {
+
+      <section class="summary-grid">
+
+        <article class="summary-card">
+          <span>Puntos ganados</span>
+          <h2 class="positive">+{{ history.earnedPoints | number:'1.0-2' }}</h2>
+        </article>
+
+        <article class="summary-card">
+          <span>Puntos canjeados</span>
+          <h2 class="negative">−{{ history.spentPoints | number:'1.0-2' }}</h2>
+        </article>
+
+        <article class="summary-card highlight">
+          <span>Saldo disponible</span>
+          <h2>{{ history.balance | number:'1.0-2' }}</h2>
+        </article>
+
+      </section>
+
+      <div class="chips" role="group" aria-label="Filtrar movimientos">
+
+        @for (item of filters; track item.value) {
+
+          <button
+            type="button"
+            class="chip"
+            [class.active]="filter === item.value"
+            (click)="setFilter(item.value)">
+            {{ item.label }}
+          </button>
+
+        }
+
+      </div>
+
+      <section class="timeline">
+
+        @for (
+          movement of filteredMovements;
+          track movement.type + movement.referenceId
+        ) {
+
+          <article class="movement">
+
+            <div class="movement-icon">
+              {{ getIcon(movement.type) }}
+            </div>
+
+            <div class="movement-info">
+
+              <span class="movement-type">
+                {{ getTypeLabel(movement.type) }}
+              </span>
+
+              <h3>
+                {{ getDescription(movement) }}
+
+                @if (movement.type === 'COLLECTION_REQUEST') {
+                  <span
+                    class="status-dot"
+                    [class]="'status-dot ' + getStatusClass(movement)">
+                  </span>
+                }
+              </h3>
+
+              @if (movement.date) {
+                <time [attr.datetime]="movement.date">
+                  {{ movement.date | date:'dd/MM/yyyy, h:mm a' }}
+                </time>
+              }
+
+            </div>
+
+            @if (movement.type !== 'COLLECTION_REQUEST') {
+
+              <strong
+                class="movement-points"
+                [class.positive]="movement.points > 0"
+                [class.negative]="movement.points < 0">
+
+                {{ movement.points > 0 ? '+' : '' }}{{ movement.points | number:'1.0-2' }}
+                pts
+
+              </strong>
+
+            }
+
+          </article>
+
+        } @empty {
+
+          <div class="empty-state">
+
+            <div class="empty-icon">📭</div>
+
+            <h3>Aún no hay movimientos</h3>
+
+            <p>
+              Cuando crees solicitudes, entregues materiales o canjees
+              recompensas, aparecerán aquí.
+            </p>
+
+            <a routerLink="/collection-requests" class="primary-button">
+              Crear solicitud
+            </a>
+
+          </div>
+
+        }
+
+      </section>
+
+    }
+
+  </main>
+
+</div>

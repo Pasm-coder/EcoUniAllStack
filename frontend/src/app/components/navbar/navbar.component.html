@@ -1,4 +1,3 @@
-
 <header class="navbar">
   <div class="nav-container">
 
@@ -35,11 +34,24 @@
          routerLinkActive="active"
          (click)="closeMenu()">Recompensas</a>
 
-      <a routerLink="/login" class="login"
-         (click)="closeMenu()">Iniciar sesión</a>
+      @if (isLoggedIn) {
 
-      <a routerLink="/register" class="register"
-         (click)="closeMenu()">Registrarse</a>
+        <a [routerLink]="panelRoute" class="login"
+           (click)="closeMenu()">Mi panel</a>
+
+        <button type="button" class="register" (click)="logout()">
+          Cerrar sesión
+        </button>
+
+      } @else {
+
+        <a routerLink="/login" class="login"
+           (click)="closeMenu()">Iniciar sesión</a>
+
+        <a routerLink="/register" class="register"
+           (click)="closeMenu()">Registrarse</a>
+
+      }
 
     </nav>
   </div>

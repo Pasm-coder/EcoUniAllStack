@@ -1,1 +1,188 @@
-<p>rewards works!</p>
+<section class="rewards-page">
+
+  <header class="page-header">
+    <span class="section-label">RECOMPENSAS</span>
+    <h1>Canjea tus puntos</h1>
+    <p>Cada kilo que reciclas se convierte en beneficios para ti.</p>
+  </header>
+
+  @if (isUser) {
+
+    <div class="balance-card">
+
+      <div>
+        <span>Tu saldo disponible</span>
+        <h2>{{ balance }} <small>puntos</small></h2>
+      </div>
+
+      <a routerLink="/collection-requests" class="light-button">
+        Ganar más puntos
+      </a>
+
+    </div>
+
+  } @else if (!isLoggedIn) {
+
+    <div class="login-banner">
+      <span>Inicia sesión como ciudadano para canjear tus puntos.</span>
+      <a routerLink="/login" class="primary-button">Iniciar sesión</a>
+    </div>
+
+  }
+
+  @if (successMessage) {
+    <div class="success-message" role="status">{{ successMessage }}</div>
+  }
+
+  @if (errorMessage) {
+    <div class="error-message" role="alert">{{ errorMessage }}</div>
+  }
+
+  @if (isUser) {
+
+    <label class="toggle">
+      <input type="checkbox" [(ngModel)]="onlyAffordable">
+      Mostrar solo las que puedo canjear
+    </label>
+
+  }
+
+  @if (loading) {
+
+    <div class="empty-state">Cargando recompensas...</div>
+
+  } @else {
+
+    <div class="rewards-grid">
+
+      @for (reward of visibleRewards; track reward.id) {
+
+        <article class="reward-card">
+
+          <div class="reward-icon">🎁</div>
+
+          <h2>{{ reward.name }}</h2>
+          <p class="description">{{ reward.description }}</p>
+
+          <div class="reward-details">
+
+            <div>
+              <span>Costo</span>
+              <strong>{{ reward.pointsCost }} pts</strong>
+            </div>
+
+            <div>
+              <span>Disponibles</span>
+              <strong>{{ reward.stock }}</strong>
+            </div>
+
+          </div>
+
+          @if (isUser && reward.stock > 0) {
+
+            <div
+              class="progress"
+              role="progressbar"
+              [attr.aria-valuenow]="getProgress(reward)"
+              aria-valuemin="0"
+              aria-valuemax="100">
+
+              <div
+                class="progress-bar"
+                [style.width.%]="getProgress(reward)">
+              </div>
+
+            </div>
+
+          }
+
+          @if (isUser) {
+
+            <button
+              type="button"
+              class="primary-button"
+              [disabled]="!canRedeem(reward) || processing"
+              (click)="askRedeem(reward)">
+
+              @if (reward.stock === 0) {
+                Agotada
+              } @else if (balance < reward.pointsCost) {
+                Te faltan {{ reward.pointsCost - balance }} pts
+              } @else {
+                Canjear
+              }
+
+            </button>
+
+          } @else if (!isLoggedIn) {
+
+            <a routerLink="/login" class="secondary-button">
+              Inicia sesión para canjear
+            </a>
+
+          }
+
+        </article>
+
+      } @empty {
+
+        <div class="empty-state">
+          No hay recompensas para mostrar.
+        </div>
+
+      }
+
+    </div>
+
+  }
+
+</section>
+
+@if (rewardToRedeem) {
+
+  <div class="modal-backdrop" (click)="cancelRedeem()">
+
+    <div
+      class="modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="redeem-title"
+      (click)="$event.stopPropagation()">
+
+      <h2 id="redeem-title">Confirmar canje</h2>
+
+      <p>
+        Vas a canjear <strong>{{ rewardToRedeem.name }}</strong>
+        por <strong>{{ rewardToRedeem.pointsCost }} puntos</strong>.
+      </p>
+
+      <p class="balance-after">
+        Saldo después del canje:
+        <strong>{{ balance - rewardToRedeem.pointsCost }}</strong> puntos
+      </p>
+
+      <div class="modal-actions">
+
+        <button
+          type="button"
+          class="secondary-button"
+          [disabled]="processing"
+          (click)="cancelRedeem()">
+          Cancelar
+        </button>
+
+        <button
+          type="button"
+          class="primary-button"
+          [disabled]="processing"
+          (click)="confirmRedeem()">
+          {{ processing ? 'Canjeando...' : 'Confirmar canje' }}
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+}

@@ -1,1 +1,139 @@
-<p>companies works!</p>
+<section class="companies-page">
+
+  <header class="page-header">
+    <span class="section-label">EMPRESAS RECICLADORAS</span>
+    <h1>Empresas aliadas</h1>
+    <p>
+      Conoce las empresas validadas que reciben tus materiales
+      aprovechables.
+    </p>
+  </header>
+
+  <div class="filter-bar">
+
+    <input
+      type="search"
+      [(ngModel)]="searchTerm"
+      aria-label="Buscar empresa"
+      placeholder="Buscar por nombre o dirección...">
+
+  </div>
+
+  <div class="chips" role="group" aria-label="Filtrar por material">
+
+    <button
+      type="button"
+      class="chip"
+      [class.active]="selectedMaterialId === null"
+      (click)="selectMaterial(null)">
+      Todos los materiales
+    </button>
+
+    @for (material of materials; track material.id) {
+
+      <button
+        type="button"
+        class="chip"
+        [class.active]="selectedMaterialId === material.id"
+        (click)="selectMaterial(material.id)">
+        {{ material.name }}
+      </button>
+
+    }
+
+  </div>
+
+  @if (errorMessage) {
+
+    <div class="error-message" role="alert">
+      {{ errorMessage }}
+      <button type="button" class="text-link" (click)="loadCompanies()">
+        Reintentar
+      </button>
+    </div>
+
+  }
+
+  @if (loading) {
+
+    <div class="empty-state">Cargando empresas...</div>
+
+  } @else {
+
+    <div class="companies-grid">
+
+      @for (company of filteredCompanies; track company.id) {
+
+        <article class="company-card">
+
+          <div class="company-header">
+
+            <div class="company-avatar">
+              {{ getInitials(company.businessName) }}
+            </div>
+
+            <div>
+              <h2>{{ company.businessName }}</h2>
+              <span class="nit">NIT {{ company.nit }}</span>
+            </div>
+
+          </div>
+
+          <ul class="company-info">
+
+            @if (company.address) {
+              <li>📍 {{ company.address }}</li>
+            }
+
+            @if (company.phone) {
+              <li>
+                📞
+                <a [href]="'tel:' + company.phone">{{ company.phone }}</a>
+              </li>
+            }
+
+            @if (company.contactEmail) {
+              <li>
+                ✉️
+                <a [href]="'mailto:' + company.contactEmail">
+                  {{ company.contactEmail }}
+                </a>
+              </li>
+            }
+
+          </ul>
+
+          <div class="card-actions">
+
+            <a
+              class="secondary-button"
+              [href]="getMapUrl(company)"
+              target="_blank"
+              rel="noopener">
+              Ver en mapa
+            </a>
+
+            <a
+              class="primary-button"
+              routerLink="/collection-points"
+              [queryParams]="{ companyId: company.id }">
+              Ver puntos
+            </a>
+
+          </div>
+
+        </article>
+
+      } @empty {
+
+        <div class="empty-state">
+          No hay empresas que coincidan con tu búsqueda.
+        </div>
+
+      }
+
+    </div>
+
+  }
+
+</section>

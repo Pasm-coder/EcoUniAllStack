@@ -53,4 +53,10 @@ export class CompanyService {
       `${this.apiUrl}/${id}`
     );
   }
+
+  getByMaterial(materialId: number): Observable<Company[]> {
+    return this.http.get<Company[]>(
+      `${this.apiUrl}/material/${materialId}`
+    );
+  }
 }
