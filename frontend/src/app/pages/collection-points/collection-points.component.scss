@@ -1,0 +1,369 @@
+.points-page {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 40px 20px 60px;
+}
+
+.page-header {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.section-label {
+  color: var(--secondary);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.page-header h1 {
+  font-size: clamp(26px, 3vw, 36px);
+  color: var(--primary);
+  margin: 8px 0;
+}
+
+.page-header p {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+/* Controles */
+
+input[type='text'],
+input[type='search'],
+input[type='number'],
+select {
+  width: 100%;
+  padding: 13px 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--white);
+  font-size: 14px;
+}
+
+.toolbar {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.nearby-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.nearby-bar select {
+  width: auto;
+  min-width: 150px;
+}
+
+.results-info {
+  margin-bottom: 16px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* Tarjetas de puntos */
+
+.points-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 20px;
+}
+
+.point-card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 24px;
+  border-radius: 18px;
+  border: 1px solid var(--border);
+  background: var(--white);
+  transition: 0.3s;
+}
+
+.point-card:hover {
+  transform: translateY(-5px);
+  border-color: var(--secondary);
+  box-shadow: 0 10px 30px #163d2d10;
+}
+
+.point-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.point-icon {
+  flex-shrink: 0;
+  width: 50px;
+  height: 50px;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  background: #e4efde;
+  font-size: 22px;
+}
+
+.point-title {
+  flex: 1;
+  min-width: 0;
+}
+
+.point-title h2 {
+  color: var(--primary);
+  font-size: 17px;
+  margin-bottom: 2px;
+}
+
+.company-name {
+  color: var(--secondary);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.distance {
+  flex-shrink: 0;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--primary);
+  color: var(--white);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.point-info {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--text);
+  font-size: 13px;
+}
+
+.card-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: auto;
+}
+
+/* Panel de gestión */
+
+.manage-card {
+  margin-bottom: 32px;
+  padding: 26px;
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  background: var(--white);
+}
+
+.manage-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.manage-header h2 {
+  color: var(--primary);
+  font-size: 20px;
+}
+
+.manage-header p {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.point-form {
+  display: grid;
+  gap: 14px;
+  margin-bottom: 20px;
+  padding: 20px;
+  border-radius: 16px;
+  background: var(--background);
+}
+
+.point-form h3 {
+  color: var(--primary);
+}
+
+.form-group {
+  display: grid;
+  gap: 6px;
+}
+
+.form-group label {
+  color: var(--primary);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.hint {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.hint.error,
+.validation-error {
+  color: #a33a2c;
+  font-size: 13px;
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.my-points {
+  display: grid;
+  gap: 10px;
+}
+
+.my-point {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+}
+
+.my-point-info {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.my-point-info strong {
+  color: var(--primary);
+  font-size: 14px;
+}
+
+.my-point-info span,
+.muted {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.row-actions {
+  display: flex;
+  gap: 8px;
+}
+
+/* Botones */
+
+.primary-button,
+.secondary-button,
+.danger-button {
+  display: inline-block;
+  padding: 12px 18px;
+  border-radius: 10px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.card-actions .primary-button,
+.card-actions .secondary-button {
+  flex: 1;
+}
+
+.primary-button {
+  border: none;
+  background: var(--primary);
+  color: var(--white);
+}
+
+.primary-button:hover:not(:disabled) {
+  background: var(--secondary);
+}
+
+.secondary-button {
+  border: 1px solid var(--border);
+  background: var(--white);
+  color: var(--primary);
+}
+
+.secondary-button:hover:not(:disabled) {
+  border-color: var(--secondary);
+}
+
+.danger-button {
+  border: 1px solid #e6c4bf;
+  background: #fbe9e7;
+  color: #a33a2c;
+}
+
+.small {
+  padding: 8px 14px;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.link-button {
+  justify-self: start;
+  border: none;
+  background: none;
+  color: var(--secondary);
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* Mensajes */
+
+.success-message,
+.error-message {
+  margin-bottom: 16px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  font-size: 14px;
+}
+
+.success-message {
+  background: #e4efde;
+  color: var(--primary);
+}
+
+.error-message {
+  background: #fbe9e7;
+  color: #a33a2c;
+}
+
+.empty-state {
+  grid-column: 1 / -1;
+  padding: 40px 20px;
+  text-align: center;
+  color: var(--muted);
+}
+
+@media (max-width: 700px) {
+  .toolbar,
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .card-actions {
+    flex-direction: column;
+  }
+}

@@ -4,8 +4,11 @@ import { Observable } from 'rxjs';
 
 import {
   Company,
-  CompanyValidationRequest
+  CompanyValidationRequest,
+  CompanyRequest,
 } from '../models/company';
+
+import { Material } from '../models/material';
 
 import {
   environment
@@ -59,4 +62,16 @@ export class CompanyService {
       `${this.apiUrl}/material/${materialId}`
     );
   }
+
+  getMaterials(companyId: number): Observable<Material[]> {
+    return this.http.get<Material[]>(`${this.apiUrl}/${companyId}/materials`);
+  }
+
+  getMine(): Observable<Company> {
+    return this.http.get<Company>(`${this.apiUrl}/me`);
+  }
+  create(company: CompanyRequest): Observable<Company> {
+    return this.http.post<Company>(this.apiUrl, company);
+  }
 }
+

@@ -1,1 +1,346 @@
-<p>collection-points works!</p>
+<section class="points-page">
+
+  <header class="page-header">
+    <span class="section-label">PUNTOS DE RECICLAJE</span>
+    <h1>Encuentra dónde reciclar</h1>
+    <p>
+      Consulta los puntos de recolección de las empresas aliadas
+      y encuentra el más cercano a ti.
+    </p>
+  </header>
+
+  <!-- Panel de gestión: solo para empresas -->
+
+  @if (isCompany) {
+
+    <section class="manage-card">
+
+      <div class="manage-header">
+
+        <div>
+          <h2>Mis puntos de recolección</h2>
+          <p>Administra los puntos donde recibes materiales.</p>
+        </div>
+
+        <button
+          type="button"
+          class="primary-button"
+          [disabled]="processing"
+          (click)="openCreateForm()">
+          + Nuevo punto
+        </button>
+
+      </div>
+
+      @if (successMessage) {
+        <div class="success-message" role="status">{{ successMessage }}</div>
+      }
+
+      @if (manageError) {
+        <div class="error-message" role="alert">{{ manageError }}</div>
+      }
+
+      @if (showForm) {
+
+        <form
+          class="point-form"
+          [formGroup]="pointForm"
+          (ngSubmit)="savePoint()">
+
+          <h3>{{ editingId !== null ? 'Editar punto' : 'Nuevo punto' }}</h3>
+
+          <div class="form-group">
+            <label for="point-name">Nombre del punto</label>
+            <input
+              id="point-name"
+              type="text"
+              formControlName="name"
+              placeholder="Ejemplo: Sede Centro">
+          </div>
+
+          <div class="form-group">
+            <label for="point-address">Dirección</label>
+            <input
+              id="point-address"
+              type="text"
+              formControlName="address"
+              placeholder="Calle 10 # 5-20">
+          </div>
+
+          <div class="form-group">
+            <label for="point-hours">Horario de atención</label>
+            <input
+              id="point-hours"
+              type="text"
+              formControlName="openingHours"
+              placeholder="Lunes a viernes, 8:00 a.m. a 5:00 p.m.">
+          </div>
+
+          <div class="form-grid">
+
+            <div class="form-group">
+              <label for="point-lat">Latitud</label>
+              <input
+                id="point-lat"
+                type="number"
+                step="any"
+                formControlName="latitude">
+              <small
+                class="hint"
+                [class.error]="
+                  pointForm.controls.latitude.touched &&
+                  pointForm.controls.latitude.invalid">
+                Entre -90 y 90, hasta 7 decimales.
+              </small>
+            </div>
+
+            <div class="form-group">
+              <label for="point-lng">Longitud</label>
+              <input
+                id="point-lng"
+                type="number"
+                step="any"
+                formControlName="longitude">
+              <small
+                class="hint"
+                [class.error]="
+                  pointForm.controls.longitude.touched &&
+                  pointForm.controls.longitude.invalid">
+                Entre -180 y 180, hasta 7 decimales.
+              </small>
+            </div>
+
+          </div>
+
+          <button
+            type="button"
+            class="link-button"
+            (click)="useMyLocation()">
+            📍 Usar mi ubicación actual
+          </button>
+
+          @if (pointForm.invalid && pointForm.touched) {
+            <p class="validation-error">
+              Completa correctamente todos los campos.
+            </p>
+          }
+
+          <div class="form-actions">
+
+            <button
+              type="button"
+              class="secondary-button"
+              [disabled]="processing"
+              (click)="closeForm()">
+              Cancelar
+            </button>
+
+            <button
+              type="submit"
+              class="primary-button"
+              [disabled]="processing">
+              {{ processing ? 'Guardando...' : 'Guardar punto' }}
+            </button>
+
+          </div>
+
+        </form>
+
+      }
+
+      <div class="my-points">
+
+        @for (point of myPoints; track point.id) {
+
+          <div class="my-point">
+
+            <div class="my-point-info">
+              <strong>{{ point.name }}</strong>
+              <span>{{ point.address }} · {{ point.openingHours }}</span>
+            </div>
+
+            <div class="row-actions">
+
+              <button
+                type="button"
+                class="secondary-button small"
+                [disabled]="processing"
+                (click)="openEditForm(point)">
+                Editar
+              </button>
+
+              <button
+                type="button"
+                class="danger-button small"
+                [disabled]="processing"
+                (click)="deactivatePoint(point)">
+                Desactivar
+              </button>
+
+            </div>
+
+          </div>
+
+        } @empty {
+
+          <p class="muted">Aún no has registrado puntos de recolección.</p>
+
+        }
+
+      </div>
+
+    </section>
+
+  }
+
+  <!-- Búsqueda y filtros -->
+
+  <div class="toolbar">
+
+    <input
+      type="search"
+      [(ngModel)]="searchTerm"
+      aria-label="Buscar punto"
+      placeholder="Buscar por nombre, dirección o empresa...">
+
+    <select
+      [(ngModel)]="selectedCompanyId"
+      aria-label="Filtrar por empresa">
+
+      <option [ngValue]="null">Todas las empresas</option>
+
+      @for (company of companyOptions; track company.id) {
+        <option [ngValue]="company.id">{{ company.name }}</option>
+      }
+
+    </select>
+
+  </div>
+
+  <div class="nearby-bar">
+
+    <select
+      [(ngModel)]="radiusKm"
+      aria-label="Radio de búsqueda">
+
+      @for (radius of radiusOptions; track radius) {
+        <option [ngValue]="radius">Hasta {{ radius }} km</option>
+      }
+
+    </select>
+
+    <button
+      type="button"
+      class="primary-button"
+      [disabled]="locating"
+      (click)="findNearby()">
+      {{ locating ? 'Buscando tu ubicación...' : '📍 Cerca de mí' }}
+    </button>
+
+    @if (nearbyMode) {
+
+      <button
+        type="button"
+        class="secondary-button"
+        (click)="loadPoints()">
+        Ver todos
+      </button>
+
+    }
+
+  </div>
+
+  @if (errorMessage) {
+
+    <div class="error-message" role="alert">
+      {{ errorMessage }}
+      <button type="button" class="link-button" (click)="loadPoints()">
+        Reintentar
+      </button>
+    </div>
+
+  }
+
+  <!-- Resultados -->
+
+  @if (loading) {
+
+    <div class="empty-state">Cargando puntos de reciclaje...</div>
+
+  } @else {
+
+    @if (nearbyMode) {
+      <p class="results-info">
+        {{ filteredPoints.length }} punto(s) a menos de {{ radiusKm }} km de ti,
+        del más cercano al más lejano.
+      </p>
+    }
+
+    <div class="points-grid">
+
+      @for (point of filteredPoints; track point.id) {
+
+        <article class="point-card">
+
+          <div class="point-header">
+
+            <div class="point-icon">📍</div>
+
+            <div class="point-title">
+              <h2>{{ point.name }}</h2>
+              <span class="company-name">
+                {{ getCompanyName(point.companyId) }}
+              </span>
+            </div>
+
+            @if (distances.has(point.id)) {
+              <span class="distance">
+                {{ distances.get(point.id) | number:'1.1-1' }} km
+              </span>
+            }
+
+          </div>
+
+          <ul class="point-info">
+            <li>🏠 {{ point.address }}</li>
+            <li>🕒 {{ point.openingHours }}</li>
+          </ul>
+
+          <div class="card-actions">
+
+            <a
+              class="secondary-button"
+              [href]="getDirectionsUrl(point)"
+              target="_blank"
+              rel="noopener">
+              Cómo llegar
+            </a>
+
+            @if (isUser) {
+
+              <a
+                class="primary-button"
+                routerLink="/collection-requests"
+                [queryParams]="{ companyId: point.companyId, pointId: point.id }">
+                Solicitar recolección
+              </a>
+
+            }
+
+          </div>
+
+        </article>
+
+      } @empty {
+
+        <div class="empty-state">
+          No encontramos puntos con esos filtros.
+        </div>
+
+      }
+
+    </div>
+
+  }
+
+</section>

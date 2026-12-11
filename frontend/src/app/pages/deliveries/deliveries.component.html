@@ -1,1 +1,344 @@
-<p>deliveries works!</p>
+<div class="dashboard-layout">
+
+  <app-sidebar></app-sidebar>
+
+  <main class="dashboard-content">
+
+    <header class="dashboard-header">
+
+      <div>
+        <span class="section-label">
+          {{ isCompany ? 'GESTIÓN' : 'MIS ENTREGAS' }}
+        </span>
+        <h1>{{ isCompany ? 'Entregas' : 'Mis entregas' }}</h1>
+        <p>
+          {{ isCompany
+            ? 'Registra los materiales que recibes y asigna los puntos al ciudadano.'
+            : 'Consulta los materiales que has entregado y los puntos que ganaste.' }}
+        </p>
+      </div>
+
+      @if (isCompany) {
+        <button
+          type="button"
+          class="primary-button"
+          [disabled]="processing || loadingForm"
+          (click)="openManualForm()">
+          + Entrega directa
+        </button>
+      }
+
+    </header>
+
+    @if (successMessage) {
+      <div class="success-message" role="status">{{ successMessage }}</div>
+    }
+
+    @if (errorMessage) {
+      <div class="error-message" role="alert">
+        {{ errorMessage }}
+        <button type="button" class="link-button" (click)="loadDeliveries()">Reintentar</button>
+      </div>
+    }
+
+    <!-- Formulario (COMPANY) -->
+
+    @if (showForm && isCompany) {
+
+      <form class="form-card" [formGroup]="deliveryForm" (ngSubmit)="submitDelivery()">
+
+        <h2>
+          {{ fromRequest
+            ? 'Entrega de la solicitud #' + fromRequest.id
+            : 'Entrega directa en un punto' }}
+        </h2>
+
+        @if (loadingForm) {
+
+          <p class="muted">Cargando la solicitud...</p>
+
+        } @else {
+
+          @if (fromRequest) {
+            <p class="info-banner">
+              Los datos del ciudadano, el punto y los materiales vienen de la solicitud.
+              Ajusta los kilos reales que recibiste.
+            </p>
+          }
+
+          <div class="form-grid">
+
+            <div class="form-group">
+              <label for="delivery-user">ID del ciudadano</label>
+              <input
+                id="delivery-user"
+                type="number"
+                min="1"
+                step="1"
+                formControlName="userId"
+                placeholder="Ej: 5">
+              @if (deliveryForm.controls.userId.touched && deliveryForm.controls.userId.invalid) {
+                <small class="validation-error">Ingresa el ID del ciudadano.</small>
+              }
+            </div>
+
+            <div class="form-group">
+
+              <label for="delivery-point">Punto de recolección</label>
+
+              @if (fromRequest) {
+
+                <p class="readonly">
+                  {{ getPointName(fromRequest.pointId) ?? 'Sin punto específico' }}
+                </p>
+
+              } @else {
+
+                <select id="delivery-point" formControlName="pointId">
+                  <option [ngValue]="null">Selecciona un punto</option>
+                  @for (point of companyPoints; track point.id) {
+                    <option [ngValue]="point.id">{{ point.name }}</option>
+                  }
+                </select>
+
+                @if (deliveryForm.controls.pointId.touched && deliveryForm.controls.pointId.invalid) {
+                  <small class="validation-error">Selecciona el punto donde recibiste los materiales.</small>
+                }
+
+              }
+
+            </div>
+
+          </div>
+
+          <div class="form-group">
+
+            <label>Materiales recibidos</label>
+
+            @if (materialOptions.length === 0) {
+
+              <p class="muted">Cargando materiales...</p>
+
+            } @else {
+
+              <div formArrayName="materials" class="material-rows">
+
+                @for (row of materialRows; track row; let i = $index) {
+
+                  <div class="material-row" [formGroupName]="i">
+
+                    <select formControlName="materialId" [attr.aria-label]="'Material ' + (i + 1)">
+                      <option [ngValue]="null">Material</option>
+                      @for (option of optionsFor(i); track option.id) {
+                        <option [ngValue]="option.id">{{ option.name }}</option>
+                      }
+                    </select>
+
+                    <input
+                      type="number"
+                      formControlName="weightKg"
+                      min="0.01"
+                      step="0.01"
+                      [attr.aria-label]="'Kilos recibidos del material ' + (i + 1)"
+                      placeholder="kg">
+
+                    <button
+                      type="button"
+                      class="icon-button"
+                      aria-label="Quitar material"
+                      [disabled]="materialRows.length === 1"
+                      (click)="removeMaterial(i)">
+                      ✕
+                    </button>
+
+                  </div>
+
+                }
+
+              </div>
+
+              @if (canAddMaterial) {
+                <button type="button" class="link-button" (click)="addMaterial()">
+                  + Agregar otro material
+                </button>
+              }
+
+              @if (deliveryForm.controls.materials.touched && deliveryForm.controls.materials.invalid) {
+                <small class="validation-error">
+                  Elige el material y un peso mayor que 0 en cada fila.
+                </small>
+              }
+
+            }
+
+          </div>
+
+          <div class="form-group">
+            <label for="delivery-notes">Notas (opcional)</label>
+            <textarea
+              id="delivery-notes"
+              rows="2"
+              formControlName="notes"
+              placeholder="Observaciones sobre la entrega"></textarea>
+          </div>
+
+          <!-- Vista previa de puntos -->
+
+          <div class="preview-box" [class.has-error]="previewError" aria-live="polite">
+
+            @if (previewing) {
+              Calculando puntos...
+            } @else if (previewError) {
+              {{ previewError }}
+            } @else if (estimatedPoints !== null) {
+              El ciudadano recibirá
+              <strong>{{ estimatedPoints | number:'1.0-2' }} puntos</strong>
+            } @else {
+              Completa el formulario para ver los puntos que recibirá el ciudadano.
+            }
+
+          </div>
+
+          @if (formError) {
+            <div class="error-message" role="alert">{{ formError }}</div>
+          }
+
+          <div class="form-actions">
+            <button
+              type="button"
+              class="secondary-button"
+              [disabled]="processing"
+              (click)="closeForm()">
+              Cancelar
+            </button>
+            <button type="submit" class="primary-button" [disabled]="processing">
+              {{ processing ? 'Registrando...' : 'Registrar entrega' }}
+            </button>
+          </div>
+
+        }
+
+      </form>
+
+    }
+
+    <!-- Lista de entregas -->
+
+    @if (loading) {
+
+      <div class="empty-state">Cargando entregas...</div>
+
+    } @else {
+
+      <section class="delivery-list">
+
+        @for (delivery of deliveries; track delivery.id) {
+
+          <article class="delivery-card">
+
+            <div class="delivery-head">
+
+              <div>
+                <span class="delivery-id">Entrega #{{ delivery.id }}</span>
+                <h3>
+                  {{ isCompany ? 'Ciudadano #' + delivery.userId : getCompanyName(delivery.companyId) }}
+                </h3>
+              </div>
+
+              <time class="delivery-date" [attr.datetime]="delivery.deliveredAt">
+                {{ delivery.deliveredAt | date:'dd/MM/yyyy, h:mm a' }}
+              </time>
+
+            </div>
+
+            <ul class="delivery-info">
+
+              @if (delivery.requestId) {
+                <li>📋 De la solicitud #{{ delivery.requestId }}</li>
+              }
+
+              @if (getPointName(delivery.pointId); as pointName) {
+                <li>📍 {{ pointName }}</li>
+              }
+
+              @if (delivery.notes) {
+                <li>📝 {{ delivery.notes }}</li>
+              }
+
+            </ul>
+
+            @if (expandedId === delivery.id) {
+
+              <div class="materials-box">
+            
+                @if (loadingDetailsId === delivery.id) {
+                
+                  <p class="muted">Cargando detalle...</p>
+                
+                } @else {
+                
+                  <ng-container *ngIf="detailsCache.get(delivery.id) as summary">
+                
+                    @for (item of summary.materials; track item.materialId) {
+                      <div class="material-item">
+                        <span>{{ item.materialName }}</span>
+                        <span>
+                          {{ item.weightKg | number:'1.0-2' }} kg ×
+                          {{ item.pointsPerKg | number:'1.0-2' }} pts/kg
+                        </span>
+                        <strong>{{ item.earnedPoints | number:'1.0-2' }} pts</strong>
+                      </div>
+                    }
+                
+                    <div class="material-total">
+                      <span>Total</span>
+                      <strong>{{ summary.totalPoints | number:'1.0-2' }} puntos</strong>
+                    </div>
+                
+                  </ng-container>
+              
+                }
+            
+              </div>
+          
+            }
+
+            <div class="card-actions">
+              <button type="button" class="link-button" (click)="toggleDetails(delivery)">
+                {{ expandedId === delivery.id ? 'Ocultar detalle' : 'Ver detalle' }}
+              </button>
+            </div>
+
+          </article>
+
+        } @empty {
+
+          <div class="empty-state">
+
+            <div class="empty-icon">♻️</div>
+
+            <h3>Aún no hay entregas</h3>
+
+            <p>
+              {{ isCompany
+                ? 'Cuando registres una entrega, aparecerá aquí. Puedes registrarla desde una solicitud aceptada o como entrega directa.'
+                : 'Cuando una empresa registre tus materiales, verás aquí el detalle y los puntos que ganaste.' }}
+            </p>
+
+            @if (isCompany) {
+              <a routerLink="/collection-requests" class="primary-button">Ver solicitudes</a>
+            } @else {
+              <a routerLink="/collection-requests" class="primary-button">Crear solicitud</a>
+            }
+
+          </div>
+
+        }
+
+      </section>
+
+    }
+
+  </main>
+
+</div>

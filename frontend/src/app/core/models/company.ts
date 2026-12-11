@@ -18,3 +18,18 @@ export interface Company {
 export interface CompanyValidationRequest {
   status: 'APPROVED' | 'REJECTED';
 }
+
+export interface CompanyRequest {
+  firstName: string;
+  lastName?: string;
+  email: string;
+  password: string;
+  businessName: string;
+  nit: string;
+  address: string;
+  latitude: number;
+  longitude: number;
+  phone?: string;
+  contactEmail: string;
+  materialIds: number[];
+}

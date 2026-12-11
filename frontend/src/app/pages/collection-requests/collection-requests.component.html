@@ -1,1 +1,459 @@
-<p>collection-requests works!</p>
+<div class="dashboard-layout">
+
+  <app-sidebar></app-sidebar>
+
+  <main class="dashboard-content">
+
+    <header class="dashboard-header">
+
+      <div>
+        <span class="section-label">
+          {{ isCompany ? 'GESTIÓN' : 'MIS RECOLECCIONES' }}
+        </span>
+        <h1>{{ isCompany ? 'Solicitudes recibidas' : 'Mis solicitudes' }}</h1>
+        <p>
+          {{ isCompany
+            ? 'Revisa las solicitudes de los ciudadanos y prográmalas.'
+            : 'Solicita que una empresa recoja tus materiales reciclables.' }}
+        </p>
+      </div>
+
+      @if (isUser) {
+        <button
+          type="button"
+          class="primary-button"
+          [disabled]="processing"
+          (click)="openCreateForm()">
+          + Nueva solicitud
+        </button>
+      }
+
+    </header>
+
+    @if (successMessage) {
+      <div class="success-message" role="status">{{ successMessage }}</div>
+    }
+
+    @if (errorMessage) {
+      <div class="error-message" role="alert">
+        {{ errorMessage }}
+        <button type="button" class="link-button" (click)="loadData()">Reintentar</button>
+      </div>
+    }
+
+    <!-- Formulario de nueva solicitud (USER) -->
+
+    @if (showForm && isUser) {
+
+      <form class="form-card" [formGroup]="requestForm" (ngSubmit)="submitRequest()">
+
+        <h2>Nueva solicitud de recolección</h2>
+
+        <div class="form-group">
+          <label for="request-company">Empresa recicladora</label>
+          <select id="request-company" formControlName="companyId">
+            <option [ngValue]="null">Selecciona una empresa</option>
+            @for (company of companies; track company.id) {
+              <option [ngValue]="company.id">{{ company.businessName }}</option>
+            }
+          </select>
+          @if (requestForm.controls.companyId.touched && requestForm.controls.companyId.invalid) {
+            <small class="validation-error">Selecciona una empresa.</small>
+          }
+        </div>
+
+        @if (companyPoints.length > 0) {
+          <div class="form-group">
+            <label for="request-point">Punto de recolección (opcional)</label>
+            <select id="request-point" formControlName="pointId">
+              <option [ngValue]="null">Sin punto específico</option>
+              @for (point of companyPoints; track point.id) {
+                <option [ngValue]="point.id">{{ point.name }} · {{ point.address }}</option>
+              }
+            </select>
+          </div>
+        }
+
+        <div class="form-group">
+          <label for="request-address">Dirección de recolección</label>
+          <input
+            id="request-address"
+            type="text"
+            formControlName="address"
+            autocomplete="street-address"
+            placeholder="Calle 10 # 5-20, apartamento 301">
+          @if (requestForm.controls.address.touched && requestForm.controls.address.invalid) {
+            <small class="validation-error">Ingresa la dirección donde recogerán los materiales.</small>
+          }
+        </div>
+
+        <div class="form-group">
+          <label for="request-notes">Notas (opcional)</label>
+          <textarea
+            id="request-notes"
+            rows="2"
+            formControlName="notes"
+            placeholder="Indicaciones para llegar, horario preferido..."></textarea>
+        </div>
+
+        <div class="form-group">
+
+          <label>Materiales a reciclar</label>
+
+          @if (!requestForm.controls.companyId.value) {
+
+            <p class="muted">Elige primero una empresa para ver qué materiales recibe.</p>
+
+          } @else if (companyMaterials.length === 0) {
+
+            <p class="muted">Cargando los materiales de la empresa...</p>
+
+          } @else {
+
+            <div formArrayName="materials" class="material-rows">
+
+              @for (row of materialRows; track row; let i = $index) {
+
+                <div class="material-row" [formGroupName]="i">
+
+                  <select formControlName="materialId" [attr.aria-label]="'Material ' + (i + 1)">
+                    <option [ngValue]="null">Material</option>
+                    @for (material of materialOptions(i); track material.id) {
+                      <option [ngValue]="material.id">{{ material.name }}</option>
+                    }
+                  </select>
+
+                  <input
+                    type="number"
+                    formControlName="estimatedQuantity"
+                    min="0.01"
+                    step="0.01"
+                    [attr.aria-label]="'Cantidad estimada en kilos del material ' + (i + 1)"
+                    placeholder="kg">
+
+                  <button
+                    type="button"
+                    class="icon-button"
+                    aria-label="Quitar material"
+                    [disabled]="materialRows.length === 1"
+                    (click)="removeMaterial(i)">
+                    ✕
+                  </button>
+
+                </div>
+
+              }
+
+            </div>
+
+            @if (canAddMaterial) {
+              <button type="button" class="link-button" (click)="addMaterial()">
+                + Agregar otro material
+              </button>
+            }
+
+            @if (requestForm.controls.materials.touched && requestForm.controls.materials.invalid) {
+              <small class="validation-error">
+                Elige el material y una cantidad estimada mayor que 0 en cada fila.
+              </small>
+            }
+
+          }
+
+        </div>
+
+        @if (formError) {
+          <div class="error-message" role="alert">{{ formError }}</div>
+        }
+
+        <div class="form-actions">
+          <button
+            type="button"
+            class="secondary-button"
+            [disabled]="processing"
+            (click)="closeForm()">
+            Cancelar
+          </button>
+          <button type="submit" class="primary-button" [disabled]="processing">
+            {{ processing ? 'Enviando...' : 'Enviar solicitud' }}
+          </button>
+        </div>
+
+      </form>
+
+    }
+
+    <!-- Filtros por estado -->
+
+    <div class="chips" role="group" aria-label="Filtrar por estado">
+
+      @for (item of filters; track item.value) {
+        <button
+          type="button"
+          class="chip"
+          [class.active]="statusFilter === item.value"
+          (click)="setFilter(item.value)">
+          {{ item.label }} <span class="count">{{ countByStatus(item.value) }}</span>
+        </button>
+      }
+
+    </div>
+
+    <!-- Lista -->
+
+    @if (loading) {
+
+      <div class="empty-state">Cargando solicitudes...</div>
+
+    } @else {
+
+      <section class="request-list">
+
+        @for (request of filteredRequests; track request.id) {
+
+          <article class="request-card">
+
+            <div class="request-head">
+
+              <div>
+                <span class="request-id">Solicitud #{{ request.id }}</span>
+                <h3>
+                  {{ isCompany ? 'Ciudadano #' + request.userId : getCompanyName(request.companyId) }}
+                </h3>
+              </div>
+
+              <span [class]="'status ' + request.status.toLowerCase()">
+                {{ getStatusLabel(request.status) }}
+              </span>
+
+            </div>
+
+            <ul class="request-info">
+              <li>📍 {{ request.address }}</li>
+
+              @if (getPointName(request.pointId); as pointName) {
+                <li>🏷️ {{ pointName }}</li>
+              }
+
+              <li>🕒 Solicitada el {{ request.requestedAt | date:'dd/MM/yyyy, h:mm a' }}</li>
+
+              @if (request.scheduledAt) {
+                <li class="highlight">
+                  📅 Recolección programada: {{ request.scheduledAt | date:'dd/MM/yyyy, h:mm a' }}
+                </li>
+              }
+
+              @if (request.notes) {
+                <li>📝 {{ request.notes }}</li>
+              }
+            </ul>
+
+            @if (request.rejectionReason) {
+              <div class="rejection">
+                <strong>Motivo del rechazo:</strong> {{ request.rejectionReason }}
+              </div>
+            }
+
+            @if (expandedId === request.id) {
+
+              <div class="materials-box">
+
+                @if (loadingMaterialsId === request.id) {
+
+                  <p class="muted">Cargando materiales...</p>
+
+                } @else {
+
+                  @for (item of materialsCache.get(request.id); track item.materialId) {
+                    <div class="material-item">
+                      <span>{{ item.materialName }}</span>
+                      <strong>{{ item.estimatedQuantity | number:'1.0-2' }} kg</strong>
+                    </div>
+                  } @empty {
+                    <p class="muted">Sin materiales registrados.</p>
+                  }
+
+                }
+
+              </div>
+
+            }
+
+            <div class="card-actions">
+
+              <button type="button" class="link-button" (click)="toggleDetails(request)">
+                {{ expandedId === request.id ? 'Ocultar materiales' : 'Ver materiales' }}
+              </button>
+
+              <div class="row-actions">
+
+                @if (isUser && request.status === 'PENDING') {
+                  <button
+                    type="button"
+                    class="danger-button"
+                    [disabled]="processing"
+                    (click)="openAction('cancel', request)">
+                    Cancelar solicitud
+                  </button>
+                }
+
+                @if (isCompany && request.status === 'PENDING') {
+
+                  <button
+                    type="button"
+                    class="danger-button"
+                    [disabled]="processing"
+                    (click)="openAction('reject', request)">
+                    Rechazar
+                  </button>
+
+                  <button
+                    type="button"
+                    class="primary-button"
+                    [disabled]="processing"
+                    (click)="openAction('accept', request)">
+                    Aceptar
+                  </button>
+
+                }
+
+                @if (isCompany && request.status === 'ACCEPTED') {
+                  <a
+                    class="primary-button"
+                    routerLink="/deliveries"
+                    [queryParams]="{
+                      requestId: request.id,
+                      userId: request.userId,
+                      pointId: request.pointId
+                    }">
+                    Registrar entrega
+                  </a>
+                }
+
+              </div>
+
+            </div>
+
+          </article>
+
+        } @empty {
+
+          <div class="empty-state">
+
+            <div class="empty-icon">📋</div>
+
+            <h3>No hay solicitudes para mostrar</h3>
+
+            <p>
+              {{ isCompany
+                ? 'Cuando un ciudadano te envíe una solicitud, aparecerá aquí.'
+                : 'Crea tu primera solicitud y una empresa recogerá tus materiales.' }}
+            </p>
+
+          </div>
+
+        }
+
+      </section>
+
+    }
+
+  </main>
+
+</div>
+
+<!-- Ventana modal: aceptar, rechazar o cancelar -->
+
+@if (action) {
+
+  <div class="modal-backdrop" (click)="closeAction()">
+
+    <div
+      class="modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="action-title"
+      (click)="$event.stopPropagation()">
+
+      @switch (action.type) {
+
+        @case ('accept') {
+
+          <h2 id="action-title">Aceptar solicitud #{{ action.request.id }}</h2>
+          <p>Indica cuándo pasarás a recoger los materiales.</p>
+
+          <div class="form-group" [formGroup]="acceptForm">
+            <label for="scheduled-at">Fecha y hora de recolección</label>
+            <input
+              id="scheduled-at"
+              type="datetime-local"
+              formControlName="scheduledAt"
+              [min]="minDateTime">
+            @if (acceptForm.controls.scheduledAt.touched && acceptForm.controls.scheduledAt.invalid) {
+              <small class="validation-error">Elige una fecha y hora.</small>
+            }
+          </div>
+
+        }
+
+        @case ('reject') {
+
+          <h2 id="action-title">Rechazar solicitud #{{ action.request.id }}</h2>
+          <p>El ciudadano verá este motivo.</p>
+
+          <div class="form-group" [formGroup]="rejectForm">
+            <label for="rejection-reason">Motivo del rechazo</label>
+            <textarea
+              id="rejection-reason"
+              rows="3"
+              maxlength="255"
+              formControlName="rejectionReason"
+              placeholder="Ejemplo: no tenemos cobertura en esa zona."></textarea>
+            @if (rejectForm.controls.rejectionReason.touched && rejectForm.controls.rejectionReason.invalid) {
+              <small class="validation-error">Escribe el motivo del rechazo.</small>
+            }
+          </div>
+
+        }
+
+        @case ('cancel') {
+
+          <h2 id="action-title">Cancelar solicitud #{{ action.request.id }}</h2>
+          <p>Esta acción no se puede deshacer. ¿Deseas cancelarla?</p>
+
+        }
+
+      }
+
+      @if (actionError) {
+        <div class="error-message" role="alert">{{ actionError }}</div>
+      }
+
+      <div class="modal-actions">
+
+        <button
+          type="button"
+          class="secondary-button"
+          [disabled]="processing"
+          (click)="closeAction()">
+          {{ action.type === 'cancel' ? 'Volver' : 'Cancelar' }}
+        </button>
+
+        <button
+          type="button"
+          [class]="action.type === 'accept' ? 'primary-button' : 'danger-button'"
+          [disabled]="processing"
+          (click)="confirmAction()">
+          {{ processing ? 'Procesando...' :
+             action.type === 'accept' ? 'Aceptar y programar' :
+             action.type === 'reject' ? 'Rechazar solicitud' :
+             'Sí, cancelar solicitud' }}
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+}

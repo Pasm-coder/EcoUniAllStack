@@ -72,7 +72,9 @@ export class RegisterComponent {
       '',
       [
         Validators.required,
-        Validators.minLength(8)
+        Validators.minLength(8),
+        Validators.maxLength(64),
+        Validators.pattern(/^(?=.*[a-z])(?=.*[A-Z])(?=.*[^a-zA-Z0-9\s])\S+$/)
       ]
     ],
 

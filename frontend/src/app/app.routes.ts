@@ -62,7 +62,7 @@ export const routes: Routes = [
     path: 'deliveries',
     component: DeliveriesComponent,
     canActivate: [authGuard, roleGuard],
-    data: { roles: ['COMPANY'] }
+    data: { roles: ['USER', 'COMPANY'] }
   },
 
   // Solo ADMIN
@@ -71,7 +71,6 @@ export const routes: Routes = [
     component: AdminComponent,
     canActivate: [authGuard, roleGuard],
     data: { roles: ['ADMIN'] }
-    // children: ver nota abajo
   },
 
   { path: '**', redirectTo: '' }
