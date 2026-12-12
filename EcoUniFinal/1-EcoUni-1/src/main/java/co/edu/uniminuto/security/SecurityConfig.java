@@ -38,6 +38,8 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 import java.util.List;
 
+import org.springframework.beans.factory.annotation.Value;
+
 @Configuration
 @EnableWebSecurity
 @EnableMethodSecurity
@@ -170,14 +172,17 @@ public class SecurityConfig {
         return http.build();
     }
 
+    @Value("${app.cors.allowed-origins:http://localhost:4200}")
+    private List<String> allowedOrigins;
+
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
+
 
         CorsConfiguration config =
             new CorsConfiguration();
 
-        config.setAllowedOrigins(
-            List.of("http://localhost:4200"));
+        config.setAllowedOrigins(allowedOrigins);
 
         config.setAllowedMethods(
             List.of(
